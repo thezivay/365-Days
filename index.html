@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Draw — 1 to 365</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,ital@9..144,300..700,0..1&family=Manrope:wght@400;500;600;700&display=swap');
+
+  :root{
+    --bg:#e9d7ba;
+    --ink:#241a12;
+    --roast:#5e4128;
+    --nescafe:#a97c4f;
+    --nescafe-light:#8a5f37;
+    --cream:#fbf5e9;
+    --cream-dim:#7a6650;
+    --ember:#b95a24;
+    --ring:rgba(94,65,40,0.16);
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{
+    margin:0;
+    height:100%;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Manrope', sans-serif;
+    overflow:hidden;
+  }
+
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+  }
+
+  /* faint grain / warmth */
+  body::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+      radial-gradient(ellipse 900px 600px at 50% 15%, rgba(94,65,40,0.07), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 85% 90%, rgba(94,65,40,0.05), transparent 60%);
+    pointer-events:none;
+  }
+
+  .stage{
+    position:relative;
+    width:min(420px, 90vw);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    z-index:1;
+  }
+
+  .eyebrow{
+    font-size:12px;
+    letter-spacing:0.32em;
+    text-transform:uppercase;
+    color:var(--nescafe-light);
+    font-weight:700;
+    margin-bottom:34px;
+  }
+
+  .eyebrow span{
+    color:var(--cream-dim);
+    opacity:0.75;
+    font-weight:500;
+  }
+
+  /* the ring is the signature element: it "stamps" like a cup mark
+     each time a number is drawn, echoing outward. */
+  .ring-wrap{
+    position:relative;
+    width:260px;
+    height:260px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:40px;
+  }
+
+  .ring{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    border:1.5px solid var(--ring);
+  }
+
+  .ring.r2{ inset:18px; border-color:rgba(94,65,40,0.10); }
+  .ring.r3{ inset:36px; border-color:rgba(94,65,40,0.22); }
+
+  .stamp-ring{
+    position:absolute;
+    inset:0;
+    border-radius:50%;
+    border:1.5px solid var(--ember);
+    opacity:0;
+    transform:scale(0.55);
+  }
+
+  .stamp-ring.animate{
+    animation: stamp 0.85s cubic-bezier(.2,.7,.3,1);
+  }
+
+  @keyframes stamp{
+    0%   { opacity:0.9; transform:scale(0.5); }
+    60%  { opacity:0.35; transform:scale(1.03); }
+    100% { opacity:0; transform:scale(1.12); }
+  }
+
+  .number{
+    font-family:'Fraunces', serif;
+    font-weight:400;
+    font-size:96px;
+    line-height:1;
+    color:var(--ink);
+    font-variant-numeric:tabular-nums;
+    transition: opacity 0.25s ease;
+  }
+
+  .number.empty{
+    color:var(--cream-dim);
+    opacity:0.55;
+    font-style:italic;
+    font-size:26px;
+  }
+
+  .status{
+    font-size:13px;
+    letter-spacing:0.05em;
+    color:var(--cream-dim);
+    margin-bottom:36px;
+    min-height:18px;
+  }
+
+  .status b{
+    color:var(--nescafe-light);
+    font-weight:700;
+  }
+
+  button.draw{
+    appearance:none;
+    border:none;
+    cursor:pointer;
+    background:var(--ink);
+    color:var(--cream);
+    font-family:'Manrope', sans-serif;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:0.04em;
+    padding:16px 40px;
+    border-radius:999px;
+    box-shadow:0 10px 30px -12px rgba(36,26,18,0.55);
+    transition:transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  button.draw:hover:not(:disabled){
+    transform:translateY(-2px);
+    box-shadow:0 14px 34px -10px rgba(36,26,18,0.55);
+    background:var(--roast);
+  }
+
+  button.draw:active:not(:disabled){
+    transform:translateY(0px) scale(0.98);
+  }
+
+  button.draw:disabled{
+    background:var(--cream-dim);
+    color:var(--bg);
+    cursor:not-allowed;
+    box-shadow:none;
+  }
+
+  button.draw:focus-visible{
+    outline:2px solid var(--ember);
+    outline-offset:3px;
+  }
+
+  .reset{
+    margin-top:22px;
+    background:none;
+    border:none;
+    color:var(--cream-dim);
+    font-family:'Manrope', sans-serif;
+    font-size:12px;
+    letter-spacing:0.03em;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    cursor:pointer;
+    opacity:0.55;
+    transition:opacity 0.15s ease;
+  }
+
+  .reset:hover{ opacity:0.9; }
+
+  .reset:focus-visible{
+    outline:2px solid var(--ember);
+    outline-offset:2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .stamp-ring.animate{ animation:none; opacity:0; }
+    button.draw, .number{ transition:none; }
+  }
+
+  @media (max-width:480px){
+    .number{ font-size:76px; }
+    .ring-wrap{ width:210px; height:210px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="stage">
+    <div class="eyebrow">1 <span>&mdash;</span> 365</div>
+
+    <div class="ring-wrap">
+      <div class="ring r1"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="stamp-ring" id="stampRing"></div>
+      <div class="number empty" id="numberDisplay">ready</div>
+    </div>
+
+    <div class="status" id="status"><b>365</b> remaining</div>
+
+    <button class="draw" id="drawBtn">Draw a number</button>
+    <button class="reset" id="resetBtn">start over</button>
+  </div>
+
+<script>
+  const TOTAL = 365;
+  let pool = [];
+
+  const numberDisplay = document.getElementById('numberDisplay');
+  const statusEl = document.getElementById('status');
+  const drawBtn = document.getElementById('drawBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const stampRing = document.getElementById('stampRing');
+
+  function initPool(){
+    pool = Array.from({length: TOTAL}, (_, i) => i + 1);
+  }
+
+  function updateStatus(){
+    if (pool.length > 0){
+      statusEl.innerHTML = '<b>' + pool.length + '</b> remaining';
+    } else {
+      statusEl.innerHTML = 'all <b>365</b> drawn';
+    }
+  }
+
+  function draw(){
+    if (pool.length === 0) return;
+
+    const idx = Math.floor(Math.random() * pool.length);
+    const value = pool[idx];
+    pool.splice(idx, 1);
+
+    numberDisplay.classList.remove('empty');
+    numberDisplay.textContent = value;
+
+    stampRing.classList.remove('animate');
+    void stampRing.offsetWidth; // restart animation
+    stampRing.classList.add('animate');
+
+    updateStatus();
+
+    if (pool.length === 0){
+      drawBtn.disabled = true;
+      drawBtn.textContent = 'no numbers left';
+    }
+  }
+
+  function reset(){
+    initPool();
+    numberDisplay.classList.add('empty');
+    numberDisplay.textContent = 'ready';
+    drawBtn.disabled = false;
+    drawBtn.textContent = 'Draw a number';
+    updateStatus();
+  }
+
+  drawBtn.addEventListener('click', draw);
+  resetBtn.addEventListener('click', reset);
+
+  initPool();
+  updateStatus();
+</script>
+
+</body>
+</html>
